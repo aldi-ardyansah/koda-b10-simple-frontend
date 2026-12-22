@@ -157,13 +157,9 @@ export default function App() {
   return (
     <div className="min-h-screen p-6">
       <div className="mx-auto max-w-3xl">
-        <h1 className="mb-2 text-3xl font-bold">
-          Simple User Management
+        <h1 className="mb-2 text-3xl font-bold text-center">
+          User Login & Register
         </h1>
-
-        <p className="mb-6 text-gray-500">
-          React + Tailwind CSS Practice
-        </p>
 
         {message && (
           <div className="mb-4 rounded bg-blue-100 p-3 text-blue-700">
