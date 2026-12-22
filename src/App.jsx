@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 const API = "http://localhost:9000";
@@ -7,7 +8,6 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [isLogin, setIsLogin] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -19,24 +19,13 @@ export default function App() {
   };
 
   async function fetchUsers() {
-    try {
-      const response = await fetch(`${API}/users`, {
-        headers,
-      });
+    const response = await fetch(`${API}/users`, { headers });
+    const result = await response.json();
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to get users");
-      }
-
-      setUsers(
-        Array.isArray(result.data)
-          ? result.data
-          : result.data?.users || result.users || []
-      );
-    } catch (error) {
-      setMessage(error.message);
+    if (response.ok) {
+      setUsers(result.data || []);
+    } else {
+      setMessage(result.message);
     }
   }
 
@@ -49,39 +38,27 @@ export default function App() {
   async function handleAuth(e) {
     e.preventDefault();
 
-    const endpoint = isLogin
-      ? "/users/login"
-      : "/users/register";
-
+    const endpoint = isLogin ? "/users/login" : "/users/register";
     const body = isLogin
       ? { email, password }
       : { name, email, password };
 
-    try {
-      const response = await fetch(`${API}${endpoint}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
+    const response = await fetch(API + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
 
-      const result = await response.json();
+    const result = await response.json();
+    setMessage(result.message);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Authentication failed");
-      }
-
-      setMessage(result.message || "Success");
-
+    if (response.ok) {
       if (isLogin) {
         setIsAuthenticated(true);
       } else {
         setIsLogin(true);
         setPassword("");
       }
-    } catch (error) {
-      setMessage(error.message);
     }
   }
 
@@ -89,31 +66,24 @@ export default function App() {
     e.preventDefault();
 
     const editing = editingId !== null;
+    const url = editing
+      ? `${API}/users/${editingId}`
+      : `${API}/users`;
 
-    try {
-      const response = await fetch(
-        editing ? `${API}/users/${editingId}` : `${API}/users`,
-        {
-          method: editing ? "PUT" : "POST",
-          headers,
-          body: JSON.stringify({ name, email }),
-        }
-      );
+    const response = await fetch(url, {
+      method: editing ? "PUT" : "POST",
+      headers,
+      body: JSON.stringify({ name, email }),
+    });
 
-      const result = await response.json();
+    const result = await response.json();
+    setMessage(result.message);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to save user");
-      }
-
+    if (response.ok) {
       setName("");
       setEmail("");
       setEditingId(null);
-      setMessage(result.message || "User saved");
-
       fetchUsers();
-    } catch (error) {
-      setMessage(error.message);
     }
   }
 
@@ -124,24 +94,18 @@ export default function App() {
   }
 
   async function handleDelete(id) {
-    if (!window.confirm("Delete this user?")) return;
+    if (!confirm("Delete this user?")) return;
 
-    try {
-      const response = await fetch(`${API}/users/${id}`, {
-        method: "DELETE",
-        headers,
-      });
+    const response = await fetch(`${API}/users/${id}`, {
+      method: "DELETE",
+      headers,
+    });
 
-      const result = await response.json();
+    const result = await response.json();
+    setMessage(result.message);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to delete user");
-      }
-
-      setMessage(result.message || "User deleted");
+    if (response.ok) {
       fetchUsers();
-    } catch (error) {
-      setMessage(error.message);
     }
   }
 
@@ -151,38 +115,22 @@ export default function App() {
     setMessage("");
   }
 
-  const inputClass =
-    "w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none";
+  const inputClass = "w-full rounded border border-gray-300 px-3 py-2";
 
   return (
     <div className="min-h-screen p-6">
       <div className="mx-auto max-w-3xl">
-        <h1 className="mb-2 text-3xl font-bold text-center">
+        <h1 className="mb-4 text-center text-3xl font-bold">
           User Management
         </h1>
 
-        {message && (
-          <div className="mb-4 rounded bg-blue-100 p-3 text-blue-700">
-            {message}
-          </div>
-        )}
+        {message && <p className="mb-4 text-blue-600">{message}</p>}
 
         {!isAuthenticated ? (
           <div className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
-            <div className="mb-5 flex gap-4">
-              <button
-                onClick={() => setIsLogin(true)}
-                className="font-semibold text-blue-600"
-              >
-                Login
-              </button>
-
-              <button
-                onClick={() => setIsLogin(false)}
-                className="font-semibold text-blue-600"
-              >
-                Register
-              </button>
+            <div className="mb-4 flex gap-4">
+              <button onClick={() => setIsLogin(true)}>Login</button>
+              <button onClick={() => setIsLogin(false)}>Register</button>
             </div>
 
             <h2 className="mb-4 text-xl font-bold">
@@ -218,16 +166,15 @@ export default function App() {
                 required
               />
 
-              <button className="w-full rounded bg-blue-600 p-2 text-white hover:bg-blue-700">
+              <button className="w-full rounded bg-blue-600 p-2 text-white">
                 {isLogin ? "Login" : "Register"}
               </button>
             </form>
           </div>
         ) : (
           <div className="rounded-lg bg-white p-6 shadow">
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-5 flex justify-between">
               <h2 className="text-xl font-bold">User List</h2>
-
               <button
                 onClick={handleLogout}
                 className="rounded bg-red-500 px-4 py-2 text-white"
@@ -255,10 +202,10 @@ export default function App() {
               />
 
               <button className="rounded bg-blue-600 px-4 py-2 text-white">
-                {editingId !== null ? "Update User" : "Add User"}
+                {editingId ? "Update User" : "Add User"}
               </button>
 
-              {editingId !== null && (
+              {editingId && (
                 <button
                   type="button"
                   onClick={() => {
@@ -273,49 +220,47 @@ export default function App() {
               )}
             </form>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b">
-                    <th className="p-2">ID</th>
-                    <th className="p-2">Name</th>
-                    <th className="p-2">Email</th>
-                    <th className="p-2">Action</th>
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b">
+                  <th className="p-2">ID</th>
+                  <th className="p-2">Name</th>
+                  <th className="p-2">Email</th>
+                  <th className="p-2">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user.id} className="border-b">
+                    <td className="p-2">{user.id}</td>
+                    <td className="p-2">{user.name}</td>
+                    <td className="p-2">{user.email}</td>
+                    <td className="space-x-2 p-2">
+                      <button
+                        onClick={() => handleEdit(user)}
+                        className="rounded bg-yellow-500 px-2 py-1 text-white"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        onClick={() => handleDelete(user.id)}
+                        className="rounded bg-red-500 px-2 py-1 text-white"
+                      >
+                        Delete
+                      </button>
+                    </td>
                   </tr>
-                </thead>
+                ))}
+              </tbody>
+            </table>
 
-                <tbody>
-                  {users.map((user) => (
-                    <tr key={user.id} className="border-b">
-                      <td className="p-2">{user.id}</td>
-                      <td className="p-2">{user.name}</td>
-                      <td className="p-2">{user.email}</td>
-                      <td className="space-x-2 p-2">
-                        <button
-                          onClick={() => handleEdit(user)}
-                          className="rounded bg-yellow-500 px-2 py-1 text-white"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          onClick={() => handleDelete(user.id)}
-                          className="rounded bg-red-500 px-2 py-1 text-white"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {users.length === 0 && (
-                <p className="py-5 text-center text-gray-500">
-                  No users found.
-                </p>
-              )}
-            </div>
+            {users.length === 0 && (
+              <p className="py-5 text-center text-gray-500">
+                No users found.
+              </p>
+            )}
           </div>
         )}
       </div>
