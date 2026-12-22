@@ -158,7 +158,7 @@ export default function App() {
     <div className="min-h-screen p-6">
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-2 text-3xl font-bold text-center">
-          User Login & Register
+          User Management
         </h1>
 
         {message && (
